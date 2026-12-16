@@ -44,10 +44,10 @@ RUN pip install uv
 
 WORKDIR /app/src
 
-# Copy pyproject.toml and install dependencies using uv
-COPY pyproject.toml .
+# Copy pyproject.toml and uv.lock and install dependencies using uv
+COPY pyproject.toml uv.lock ./
 # `uv sync` installs all direct and transitive dependencies
-RUN uv sync --no-dev
+RUN uv sync --no-dev --frozen
 RUN uv pip install -e .
 
 
@@ -61,4 +61,5 @@ COPY --from=builder  /app/buses-dashboard/templates /app/src/buses-dashboard/tem
 ENV PORT 8080
 EXPOSE $PORT
 
-CMD ["uv", "run", "/app/src/buses-dashboard/main.py"]
+# Single worker with threads because in-memory simulation state (flask-executor / threading.Event) is process-local.
+CMD ["uv", "run", "--no-sync", "gunicorn", "--chdir", "/app/src/buses-dashboard", "--bind", "0.0.0.0:8080", "--workers", "1", "--threads", "8", "--timeout", "0", "main:app"]
