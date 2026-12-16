@@ -24,6 +24,19 @@ from bq_service import BigQueryService
 from kafka_service import KafkaService
 from pyspark_service import PySparkService
 
+
+def _configure_logging():
+    try:
+        import google.cloud.logging
+
+        client = google.cloud.logging.Client()
+        client.setup_logging()
+    except Exception:
+        logging.basicConfig(level=logging.INFO)
+
+
+_configure_logging()
+
 templates_dir = os.path.join(os.path.dirname(__file__), "templates")
 
 # Read environment variables
@@ -214,9 +227,4 @@ def index():
 
 
 if __name__ == "__main__":
-    import google.cloud.logging
-
-    client = google.cloud.logging.Client()
-    client.setup_logging()
-    logging.basicConfig(level=logging.INFO)
-    app.run(debug=True, host="0.0.0.0", port=8080)
+    app.run(debug=False, host="0.0.0.0", port=8080)
